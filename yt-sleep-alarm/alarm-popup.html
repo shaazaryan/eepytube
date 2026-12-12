@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>eepytube — Alarm</title>
+  <style>
+    :root {
+      --font-main: "Arial Nova Light", "Arial Nova", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #0b0c10;
+      color: #f5f6f8;
+      font-family: var(--font-main);
+      font-weight: 300;
+      font-synthesis: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      user-select: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 340px;
+      background: #14161e;
+      border: 1px solid rgba(255, 69, 58, 0.45);
+      border-radius: 18px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .pulse-ring {
+      width: 14px;
+      height: 14px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: #ff453a;
+      box-shadow: 0 0 0 0 rgba(255, 69, 58, 0.7);
+      animation: pulse 1.3s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 69, 58, 0.7); }
+      75% { box-shadow: 0 0 0 12px rgba(255, 69, 58, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 69, 58, 0); }
+    }
+
+    .clock {
+      font-size: 36px;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 6px;
+    }
+
+    .label {
+      font-size: 15px;
+      color: #f5f6f8;
+      margin-bottom: 4px;
+    }
+
+    .sub {
+      font-size: 12px;
+      color: #8e95a5;
+      margin-bottom: 22px;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-family: var(--font-main);
+      font-weight: 300;
+      font-size: 15px;
+      cursor: pointer;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .btn-snooze {
+      background: #1c1f2a;
+      color: #f5f6f8;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-off {
+      background: #ff453a;
+      color: #ffffff;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="pulse-ring"></div>
+    <div id="clock" class="clock">--:--</div>
+    <div id="label" class="label">Alarm</div>
+    <div id="sub" class="sub">eepytube alarm alert</div>
+
+    <div class="actions">
+      <button id="snoozeBtn" class="btn-snooze">Snooze (5 min)</button>
+      <button id="offBtn" class="btn-off">Turn Off Alarm</button>
+    </div>
+  </div>
+
+  <script src="alarm-popup.js"></script>
+</body>
+</html>

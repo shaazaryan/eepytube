@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>eepytube</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Minimal Header (no dot next to eepytube) -->
+    <header class="header">
+      <div class="header-brand">
+        <div class="brand-line">
+          <span class="brand-title">eepytube</span>
+        </div>
+        <span id="ytStatusText" class="status-sub">Alarm ready</span>
+      </div>
+      <div class="header-clock">
+        <div id="liveTime" class="live-time">--:--</div>
+        <div id="liveMeta" class="live-meta">
+          <span id="liveDate">---</span>
+          <button id="toggle24hBtn" class="micro-pill" type="button" title="Toggle 12h/24h">12h</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Active Ringing / Snooze Banner -->
+    <section id="alertBanner" class="alert-banner hidden">
+      <div class="alert-copy">
+        <span class="pulse-dot"></span>
+        <div>
+          <div id="alertTitle" class="alert-title">Alarm</div>
+          <div id="alertSubtitle" class="alert-subtitle">Ringing</div>
+        </div>
+      </div>
+      <div class="alert-actions">
+        <button id="snoozeBtn" class="pill-btn pill-btn--amber" type="button">Snooze</button>
+        <button id="dismissBtn" class="pill-btn pill-btn--danger" type="button">Turn Off</button>
+      </div>
+    </section>
+
+    <!-- Segmented Navigation -->
+    <nav class="segmented-nav" role="tablist">
+      <button class="seg-btn active" data-tab="timer" role="tab" type="button">Alarm</button>
+      <button class="seg-btn" data-tab="presets" role="tab" type="button">Presets</button>
+      <button class="seg-btn" data-tab="sounds" role="tab" type="button">Sounds</button>
+      <button class="seg-btn" data-tab="settings" role="tab" type="button">Sleep</button>
+    </nav>
+
+    <main class="panels">
+      <!-- PANEL 1: Alarm & Timer -->
+      <section id="tab-timer" class="panel active">
+        <div class="mode-pills">
+          <button id="modeCountdownBtn" class="mode-pill active" type="button">Timer</button>
+          <button id="modeClockBtn" class="mode-pill" type="button">Clock</button>
+        </div>
+
+        <!-- Countdown View -->
+        <div id="countdownControls" class="surface-group timer-stage">
+          <div class="timer-digits">
+            <label class="digit-col">
+              <input type="number" id="cdHours" min="0" max="23" value="00" aria-label="Hours" />
+              <span>hr</span>
+            </label>
+            <span class="digit-colon">:</span>
+            <label class="digit-col">
+              <input type="number" id="cdMinutes" min="0" max="59" value="30" aria-label="Minutes" />
+              <span>min</span>
+            </label>
+          </div>
+          <div class="chip-row">
+            <button type="button" class="chip" data-cd-min="15">15m</button>
+            <button type="button" class="chip" data-cd-min="30">30m</button>
+            <button type="button" class="chip" data-cd-min="45">45m</button>
+            <button type="button" class="chip" data-cd-min="60">60m</button>
+          </div>
+        </div>
+
+        <!-- Rotatable Clock View -->
+        <div id="clockControls" class="surface-group clock-stage hidden">
+          <div class="clock-top-bar">
+            <div class="clock-readout-wrap">
+              <button type="button" id="clockDigitalReadout" class="clock-digital clock-readout-btn" title="Click to type time">07:00</button>
+              <div id="ampmToggle" class="ampm-seg">
+                <button type="button" id="amBtn" class="ampm-opt active">AM</button>
+                <button type="button" id="pmBtn" class="ampm-opt">PM</button>
+              </div>
+            </div>
+            <span id="clockEtaPreview" class="eta-label">Rings in --</span>
+          </div>
+
+          <div id="clockFineRow" class="clock-fine-row hidden">
+            <div class="fine-inputs">
+              <label>H <input type="number" id="clockHourInput" min="0" max="23" value="7" /></label>
+              <label>M <input type="number" id="clockMinuteInput" min="0" max="59" value="0" /></label>
+            </div>
+          </div>
+
+          <div class="rotatable-wrap">
+            <svg id="rotatableClockSvg" class="rotatable-clock" viewBox="0 0 220 220" width="200" height="200" aria-label="Rotatable analog clock"></svg>
+          </div>
+
+          <div id="repeatDaysGroup" class="day-pills"></div>
+        </div>
+
+        <!-- Minimal Footer -->
+        <div class="composer-footer">
+          <input type="text" id="alarmLabelInput" class="hairline-input" placeholder="Label (optional)" maxlength="48" />
+          <div class="summary-strip">
+            <span id="linkedSettingsText" class="summary-text">Fade YT 10s · Gentle Wind Chime</span>
+            <button type="button" id="jumpToSettingsBtn" class="text-link">Adjust</button>
+          </div>
+          <div class="cta-row">
+            <button id="startPrimaryBtn" class="primary-cta" type="button">Start Timer</button>
+            <button id="cancelEditBtn" class="secondary-cta hidden" type="button">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Active & Saved Alarms -->
+        <div id="alarmsSectionHeader" class="group-header hidden">
+          <span>Alarms</span>
+        </div>
+        <div id="alarmsList" class="grouped-list hidden"></div>
+      </section>
+
+      <!-- PANEL 2: Presets -->
+      <section id="tab-presets" class="panel">
+        <div class="surface-group save-preset-bar">
+          <input type="text" id="newPresetName" class="clean-input" placeholder="Save current setup as preset…" maxlength="36" />
+          <button id="saveCurrentPresetBtn" class="pill-btn pill-btn--accent" type="button">Save</button>
+        </div>
+
+        <div id="presetsList" class="grouped-list"></div>
+
+        <div class="panel-footnote hidden">
+          <button id="restorePresetsBtn" class="text-link" type="button">Restore default presets</button>
+        </div>
+      </section>
+
+      <!-- PANEL 3: Sounds -->
+      <section id="tab-sounds" class="panel">
+        <div class="sounds-header">
+          <div>
+            <div class="section-title">Alarm Sound</div>
+            <div class="section-sub">Tap a chime or drop an audio file below</div>
+          </div>
+          <button id="addSoundBtn" class="pill-btn pill-btn--accent" type="button">+ Add Sound</button>
+          <input type="file" id="soundFileInput" accept="audio/*" class="hidden" />
+        </div>
+
+        <div id="customNameRow" class="surface-group save-preset-bar hidden">
+          <input type="text" id="customSoundNameInput" class="clean-input" placeholder="Sound name" maxlength="50" />
+          <button id="confirmAddSoundBtn" class="pill-btn pill-btn--accent" type="button">Save</button>
+          <button id="cancelAddSoundBtn" class="pill-btn" type="button">Cancel</button>
+        </div>
+
+        <div id="soundsList" class="grouped-list"></div>
+
+        <div class="grouped-list">
+          <div class="list-row">
+            <span>Volume</span>
+            <div class="slider-group">
+              <input type="range" id="volumeSlider" min="5" max="100" step="5" value="80" />
+              <span id="volumeValueLabel" class="muted-val">80%</span>
+            </div>
+          </div>
+          <div class="list-row">
+            <span>Loop until dismissed</span>
+            <input type="checkbox" id="loopAlarmToggle" class="ios-switch" checked />
+          </div>
+          <div class="list-row">
+            <span>Gentle fade-in</span>
+            <input type="checkbox" id="fadeInAlarmToggle" class="ios-switch" checked />
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 4: Sleep Settings -->
+      <section id="tab-settings" class="panel">
+        <div class="grouped-list">
+          <div class="list-row">
+            <div>
+              <div class="row-title">Pause YouTube</div>
+              <div class="row-sub">Stop playback when timer ends</div>
+            </div>
+            <input type="checkbox" id="pauseYtToggle" class="ios-switch" checked />
+          </div>
+
+          <div class="list-row">
+            <div>
+              <div class="row-title">YouTube Fade-Out</div>
+              <div class="row-sub">Gradually lower volume first</div>
+            </div>
+            <select id="ytFadeSelect" class="minimal-select">
+              <option value="0">Off</option>
+              <option value="5">5s</option>
+              <option value="10">10s</option>
+              <option value="15">15s</option>
+              <option value="30">30s</option>
+            </select>
+          </div>
+
+          <div class="list-row">
+            <div>
+              <div class="row-title">Play Alarm</div>
+              <div class="row-sub">Off for silent sleep-only pause</div>
+            </div>
+            <input type="checkbox" id="triggerAlarmToggle" class="ios-switch" checked />
+          </div>
+
+          <div class="list-row">
+            <div>
+              <div class="row-title">Snooze</div>
+              <div class="row-sub">Delay before ringing again</div>
+            </div>
+            <select id="snoozeSelect" class="minimal-select">
+              <option value="5">5 min</option>
+              <option value="10">10 min</option>
+              <option value="15">15 min</option>
+            </select>
+          </div>
+
+          <div class="list-row">
+            <div>
+              <div class="row-title">Auto-Silence</div>
+              <div class="row-sub">Stop ringing if unattended</div>
+            </div>
+            <select id="autoSilenceSelect" class="minimal-select">
+              <option value="0">Never</option>
+              <option value="5">5 min</option>
+              <option value="10">10 min</option>
+              <option value="15">15 min</option>
+            </select>
+          </div>
+
+          <div class="list-row">
+            <div>
+              <div class="row-title">Side Panel View</div>
+              <div class="row-sub">Keep docked alongside YouTube</div>
+            </div>
+            <button id="openSidePanelBtn" class="pill-btn" type="button">Dock</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
